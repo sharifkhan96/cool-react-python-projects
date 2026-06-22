@@ -1,70 +1,97 @@
-# Getting Started with Create React App
+# Tic-Tac-Toe — React Exercise 2
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An interactive Tic-Tac-Toe game built with React as a learning exercise based on the official [React tutorial](https://react.dev/learn/tutorial-tic-tac-toe), extended with several additional features.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- Two-player Tic-Tac-Toe (X and O)
+- Full move history with time-travel (jump to any past move)
+- Move list shows `(row, col)` location for each move
+- Current move shown as text instead of a button
+- Ascending / descending sort toggle for the move list
+- Winning squares highlighted in yellow
+- Draw detection with "Draw!" message
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+| Tool | Version | Why |
+|---|---|---|
+| React | 18 | UI library — component model and `useState` hook drive all game state |
+| Create React App | 5 | Zero-config build toolchain (Webpack + Babel + ESLint under the hood) |
+| CSS (plain) | — | Simple class-based styling; no library needed at this scale |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## Project Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+src/
+├── App.js        # All game logic and components
+├── App.css       # App-level styles
+└── index.css     # Global styles and square/board layout
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### Components
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+**`Square`** — a single button cell. Accepts `value`, `onSquareClick`, and `highlight` (turns the cell yellow when part of a winning line).
 
-### `npm run eject`
+**`Board`** — renders the 3×3 grid using two nested `for` loops (row × col) instead of hardcoded squares. Receives the board state, whose turn it is, the winning line, and a callback from the parent. Owns the click handler and computes the status message (next player / winner / draw).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+**`Game`** (default export) — top-level component. Owns all state:
+- `history` — array of board snapshots, one per move
+- `currentMove` — index into history (enables time-travel)
+- `isAscending` — controls sort order of the move list
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Key functions
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**`calculateWinningLine(squares)`** — checks all 8 winning lines and returns the three square indices `[a, b, c]` if there is a winner, or `null` otherwise. Returning the indices (not just the winner character) lets the Board highlight exactly those squares.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+**`getMoveLocation(prevSquares, currSquares)`** — diffs two consecutive board snapshots to find which index changed, then converts it to `[row, col]` for display in the move list.
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Why `useState` instead of a class component?
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+React hooks (`useState`) let you add state to a function component without the boilerplate of a class. Each piece of state is declared independently, making it easy to reason about what each variable does.
 
-### Code Splitting
+## Why lift state up to `Game`?
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+`Board` only needs to *display* the current squares and fire a callback when clicked. All history and move tracking lives in `Game`. This separation means `Board` is a pure view — given the same props it always renders the same output — which makes time-travel straightforward: `Game` just points `currentMove` at a different index in `history`.
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Getting Started
 
-### Making a Progressive Web App
+### Prerequisites
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- Node.js 16+
+- npm
 
-### Advanced Configuration
+### Install & run
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+```bash
+npm install
+npm start
+```
 
-### Deployment
+Open [http://localhost:3000](http://localhost:3000) in your browser. The page hot-reloads on save.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Build for production
 
-### `npm run build` fails to minify
+```bash
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Outputs an optimised, minified bundle to the `build/` folder ready to deploy.
+
+### Run tests
+
+```bash
+npm test
+```
+
+Launches the test runner in interactive watch mode.
